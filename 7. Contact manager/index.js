@@ -76,7 +76,7 @@ function deleteContact() {
 
     const results = searchContact(searchValue);
 
-    const selectedIndex = getSelectedIndex(results, "update");
+    const selectedIndex = getSelectedIndex(results, "delete");
 
     contacts.splice(selectedIndex, 1);
     console.log("Contact deleted successfully.");
