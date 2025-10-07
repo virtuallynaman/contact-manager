@@ -23,17 +23,36 @@ function addContact() {
     console.log("Contact added successfully.")
 }
 
+function getSelectedIndex(results, action) {
+    let selectedIndex;
+
+    if (results.length > 1) {
+        while (true) {
+            const chosenIndex = Number(prompt(`Select a contact to ${action} (S. no.): `));
+
+            if (Number.isNaN(chosenIndex) || chosenIndex < 1 || chosenIndex > results.length) {
+                console.log("Please enter a valid number.");
+                continue;
+            }
+
+            selectedIndex = results[chosenIndex - 1].index;
+
+            console.log("You have selected:", contacts[selectedIndex]);
+
+            return selectedIndex;
+        }
+    } else {
+        selectedIndex = results[0].index;
+        return selectedIndex;
+    }
+}
+
 function updateContact() {
     const searchValue = prompt("Enter the current name or email of the contact: ");
-    const index = contacts.findIndex(contact => contact.name === searchValue || contact.email === searchValue);
 
-    // const results = contacts.filter(contact => contact.name === searchValue || contact.email === searchValue);
-    
-    if (index !== 1) {
-        console.log("Matched contact:", contacts[index]);
-    } else {
-        return;
-    }
+    const results = searchContact(searchValue);
+
+    const selectedIndex = getSelectedIndex(results, "update");
 
     console.log("You can either provide updated info for all the fields or leave the unchanged fields empty to keep the original info.");
 
@@ -42,42 +61,42 @@ function updateContact() {
 
     function updateInfo(fieldName, value) {
         if (value) {
-            contacts[index][fieldName] = value;
+            contacts[selectedIndex][fieldName] = value;
         }
     }
 
     updateInfo("name", newName);
     updateInfo("email", newEmail);
 
-    console.log("Updated info: ", contacts[index]);
+    console.log("Updated info: ", contacts[selectedIndex]);
 }
 
 function deleteContact() {
-    const name = prompt("Enter the name of the contact: ");
+    const searchValue = prompt("Enter the name or email of the contact: ");
 
-    const index = contacts.findIndex(contact => contact.name === name);
-    if (index !== -1) {
-        contacts.splice(index, 1);
-        console.log("Contact deleted successfully.");
+    const results = searchContact(searchValue);
+
+    const selectedIndex = getSelectedIndex(results, "update");
+
+    contacts.splice(selectedIndex, 1);
+    console.log("Contact deleted successfully.");
+}
+
+function searchContact(searchValue) {
+    let results = contacts.map((contact, index) => ({ contact, index }))
+        .filter(({ contact }) => contact.name.toLowerCase().includes(searchValue.toLowerCase()) || contact.email.toLowerCase().includes(searchValue.toLowerCase()));
+
+    if (results.length > 0) {
+        console.log("Matching contacts:");
+        results.forEach((item, i) => console.log(i + 1, item.contact.name, item.contact.email));
+        return results;
     }
     else {
         console.log("Contact not found.")
     }
 }
 
-function searchContact() {
-    const name = prompt("Enter the name of the contact: ");
-
-    const index = contacts.findIndex(contact => contact.name === name);
-    if (index !== -1) {
-        console.log(contacts[index]);
-    }
-    else {
-        console.log("Contact not found.")
-    }
-}
-
-const contacts = [{ name: 'Naman', email: 'naman@gmail.com' }, { name: 'aman', email: 'naman@gmail.com' }, { name: 'man', email: 'naman@gmail.com' }, { name: 'an', email: 'naman@gmail.com' }, { name: 'n', email: 'naman@gmail.com' }];
+const contacts = [{ name: 'Naman', email: 'naman@gmail.com' }, { name: 'aman', email: 'naman@gmail.com' }, { name: 'man', email: 'naman@gmail.com' }, { name: 'an', email: 'naman@gmail.com' }, { name: 'n', email: 'naman@gmail.com' }, { name: 'p', email: 'p@gmail.com' }];
 
 printInfo();
 
@@ -99,7 +118,8 @@ while (!exit) {
             deleteContact();
             break;
         case '5':
-            searchContact();
+            const searchValue = prompt("Enter the name or email of the contact: ");
+            searchContact(searchValue);
             break;
         case '7':
             exit = true;
