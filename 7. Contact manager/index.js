@@ -13,7 +13,7 @@ function printInfo() {
 }
 
 function viewContacts() {
-    console.log(contacts);
+    contacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
 }
 
 function addContact() {
