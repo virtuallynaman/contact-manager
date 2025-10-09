@@ -17,10 +17,28 @@ function viewContacts() {
 }
 
 function addContact() {
-    const name = prompt("Enter a name: ");
-    const email = prompt("Enter an email: ");
-    contacts.push({ name, email });
-    console.log("Contact added successfully.")
+    while (true) {
+        const name = prompt("Enter a name: ").trim();
+        const email = prompt("Enter an email: ").trim();
+        if (name === "" || email === "") {
+            console.log("The name or email can't be empty. Try again.");
+            continue;
+        }
+        const match = contacts.find((contact) => contact.email === email);
+        if (match !== undefined) {
+            console.log(`Contact already exists: Name: ${match.name}, Email: ${match.email}. Try again.`);
+            continue;
+        }
+        console.log(`Review the entered details - Name: ${name}, Email: ${email}`);
+        const saveOrCancel = prompt("Press Enter or 's' to save, or 'x' to cancel: ");
+        if (saveOrCancel.toLowerCase() === 's' || saveOrCancel === "") {
+            contacts.push({ name, email });
+            console.log("Contact added successfully.");
+        } else {
+            console.log("Aborted.");
+        }
+        break;
+    }
 }
 
 function getSelectedIndex(results, action) {
@@ -96,7 +114,7 @@ function searchContact(searchValue) {
     }
 }
 
-const contacts = [{ name: 'Naman', email: 'naman@gmail.com' }, { name: 'aman', email: 'naman@gmail.com' }, { name: 'man', email: 'naman@gmail.com' }, { name: 'an', email: 'naman@gmail.com' }, { name: 'n', email: 'naman@gmail.com' }, { name: 'p', email: 'p@gmail.com' }];
+const contacts = [{ name: 'Naman', email: 'naman@gmail.com' }, { name: 'aman', email: 'naman@gmail.com' }, { name: 'man', email: 'naman@gmail.com' }, { name: 'an', email: 'naman@gmail.com' }, { name: 'n', email: 'n@gmail.com' }, { name: 'o', email: 'o' }];
 
 printInfo();
 
