@@ -8,12 +8,24 @@ function printInfo() {
     console.log("3. Update a contact");
     console.log("4. Delete a contact");
     console.log("5. Search contacts");
-    console.log("6. Sort in reverse alphabetical order");
-    console.log("7. Exit");
+    console.log("6. Exit");
 }
 
 function viewContacts() {
+    console.log("Viewing contacts:");
+    if (contacts.length === 0) {
+        console.log("No contacts to display.");
+        return;
+    }
     contacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
+    let sortingChoice = prompt("Press 's' to reverse the sorting order, or any other key to go back: ");
+    if (sortingChoice.toLowerCase() === 's') {
+        sortContacts();
+    }
+}
+
+function sortContacts() {
+    console.log("Sorted contacts: ");
 }
 
 function addContact() {
@@ -139,7 +151,7 @@ while (!exit) {
             const searchValue = prompt("Enter the name or email of the contact: ");
             searchContact(searchValue);
             break;
-        case '7':
+        case '6':
             exit = true;
             break;
         default:
