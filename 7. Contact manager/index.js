@@ -25,7 +25,10 @@ function viewContacts() {
 }
 
 function sortContacts() {
+    const sortedContacts = [...contacts];
+    sortedContacts.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
     console.log("Sorted contacts: ");
+    sortedContacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
 }
 
 function addContact() {
