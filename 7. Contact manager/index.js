@@ -11,24 +11,32 @@ function printInfo() {
     console.log("6. Exit");
 }
 
+function printContacts(contacts, message) {
+    console.log(`Viewing Contacts (${message}): `);
+    contacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
+}
+
 function viewContacts() {
-    console.log("Viewing contacts:");
     if (contacts.length === 0) {
         console.log("No contacts to display.");
         return;
     }
-    contacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
+    sortContacts("a-z");
     let sortingChoice = prompt("Press 's' to reverse the sorting order, or any other key to go back: ");
     if (sortingChoice.toLowerCase() === 's') {
-        sortContacts();
+        sortContacts("z-a");
     }
 }
 
-function sortContacts() {
+function sortContacts(sortOrder) {
     const sortedContacts = [...contacts];
     sortedContacts.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-    console.log("Sorted contacts: ");
-    sortedContacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
+    if (sortOrder === "z-a") {
+        const reversed = sortedContacts.reverse();
+        printContacts(reversed, "Z-A");
+        return;
+    }
+    printContacts(sortedContacts, "A-Z");
 }
 
 function addContact() {
