@@ -1,4 +1,29 @@
-const prompt = require('prompt-sync')();
+import fs from 'node:fs';
+import promptSync from 'prompt-sync';
+
+const prompt = promptSync();
+
+let contacts = [];
+
+try {
+    contacts = JSON.parse(fs.readFileSync("./contacts.json"));
+} catch (error) {
+    if (error.code === "ENOENT") {
+        console.log("No contacts file found. Starting with an empty list.");
+    } else if (error instanceof SyntaxError) {
+        const timeStamp = new Date().toISOString().replace(/:/g, "-");
+        const backupFilename = "contacts_" + timeStamp + ".json";
+        console.log(`Contacts file is corrupted or not valid JSON. Backup created as ${backupFilename} Starting with an empty list.`);
+        fs.renameSync("./contacts.json", backupFilename); 
+    } else {
+        console.log("Unexpected error. Starting with an empty list.")
+    }
+}
+
+function saveContacts() {
+    const data = JSON.stringify(contacts);
+    fs.writeFileSync("./contacts.json", data);
+}
 
 function printInfo() {
     console.log("Welcome to your contacts manager");
@@ -56,6 +81,7 @@ function addContact() {
         const saveOrCancel = prompt("Press Enter or 's' to save, or 'x' to cancel: ");
         if (saveOrCancel.toLowerCase() === 's' || saveOrCancel === "") {
             contacts.push({ name, email });
+            saveContacts();
             console.log("Contact added successfully.");
         } else {
             console.log("Aborted.");
@@ -108,6 +134,7 @@ function updateContact() {
 
     updateInfo("name", newName);
     updateInfo("email", newEmail);
+    saveContacts();
 
     console.log("Updated info: ", contacts[selectedIndex]);
 }
@@ -120,6 +147,8 @@ function deleteContact() {
     const selectedIndex = getSelectedIndex(results, "delete");
 
     contacts.splice(selectedIndex, 1);
+    saveContacts();
+
     console.log("Contact deleted successfully.");
 }
 
@@ -136,8 +165,6 @@ function searchContact(searchValue) {
         console.log("Contact not found.")
     }
 }
-
-const contacts = [{ name: 'Naman', email: 'naman@gmail.com' }, { name: 'aman', email: 'naman@gmail.com' }, { name: 'man', email: 'naman@gmail.com' }, { name: 'an', email: 'naman@gmail.com' }, { name: 'n', email: 'n@gmail.com' }, { name: 'o', email: 'o' }];
 
 printInfo();
 
