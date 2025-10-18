@@ -21,11 +21,12 @@ try {
 }
 
 function saveContacts() {
-    const data = JSON.stringify(contacts);
+    const data = JSON.stringify(contacts, null, 4);
     fs.writeFileSync("./contacts.json", data);
 }
 
 function printInfo() {
+    console.log("================================");
     console.log("Welcome to your contacts manager");
     console.log("================================");
     console.log("1. View contacts");
