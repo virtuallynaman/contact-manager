@@ -1,29 +1,9 @@
-import fs from 'node:fs';
+import { readContacts, saveContacts } from "./fileHandler.js";
 import promptSync from 'prompt-sync';
 
 const prompt = promptSync();
 
-let contacts = [];
-
-try {
-    contacts = JSON.parse(fs.readFileSync("./contacts.json"));
-} catch (error) {
-    if (error.code === "ENOENT") {
-        console.log("No contacts file found. Starting with an empty list.");
-    } else if (error instanceof SyntaxError) {
-        const timeStamp = new Date().toISOString().replace(/:/g, "-");
-        const backupFilename = "contacts_" + timeStamp + ".json";
-        console.log(`Contacts file is corrupted or not valid JSON. Backup created as ${backupFilename} Starting with an empty list.`);
-        fs.renameSync("./contacts.json", backupFilename); 
-    } else {
-        console.log("Unexpected error. Starting with an empty list.")
-    }
-}
-
-function saveContacts() {
-    const data = JSON.stringify(contacts, null, 4);
-    fs.writeFileSync("./contacts.json", data);
-}
+const contacts = readContacts();
 
 function printInfo() {
     console.log("================================");
@@ -82,7 +62,7 @@ function addContact() {
         const saveOrCancel = prompt("Press Enter or 's' to save, or 'x' to cancel: ");
         if (saveOrCancel.toLowerCase() === 's' || saveOrCancel === "") {
             contacts.push({ name, email });
-            saveContacts();
+            saveContacts(contacts);
             console.log("Contact added successfully.");
         } else {
             console.log("Aborted.");
@@ -135,7 +115,7 @@ function updateContact() {
 
     updateInfo("name", newName);
     updateInfo("email", newEmail);
-    saveContacts();
+    saveContacts(contacts);
 
     console.log("Updated info: ", contacts[selectedIndex]);
 }
@@ -148,7 +128,7 @@ function deleteContact() {
     const selectedIndex = getSelectedIndex(results, "delete");
 
     contacts.splice(selectedIndex, 1);
-    saveContacts();
+    saveContacts(contacts);
 
     console.log("Contact deleted successfully.");
 }
