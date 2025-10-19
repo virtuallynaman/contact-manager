@@ -1,5 +1,5 @@
 import promptSync from 'prompt-sync';
-import { sortContacts, getSelectedIndex } from "./utils.js";
+import { sortContacts, getContactInput, getSelectedIndex } from "./utils.js";
 import { saveContacts } from './fileHandler.js';
 
 const prompt = promptSync();
@@ -18,12 +18,7 @@ function viewContacts(contacts) {
 
 function addContact(contacts) {
     while (true) {
-        const name = prompt("Enter a name: ").trim();
-        const email = prompt("Enter an email: ").trim();
-        if (name === "" || email === "") {
-            console.log("The name or email can't be empty. Try again.");
-            continue;
-        } // To-do: improve 
+        const { name, email } = getContactInput();
         const match = contacts.find((contact) => contact.email === email);
         if (match !== undefined) {
             console.log(`Contact already exists: Name: ${match.name}, Email: ${match.email}. Try again.`);
@@ -51,8 +46,7 @@ function updateContact(contacts) {
 
     console.log("You can either provide updated info for all the fields or leave the unchanged fields empty to keep the original info.");
 
-    const newName = prompt("Enter a new name for this contact: ");
-    const newEmail = prompt("Enter a new email for this contact: ");
+    const { name: newName, email: newEmail } = getContactInput();
 
     function updateInfo(fieldName, value) {
         if (value) {
@@ -64,7 +58,7 @@ function updateContact(contacts) {
     updateInfo("email", newEmail);
     saveContacts(contacts);
 
-    console.log("Updated info: ", contacts[selectedIndex]);
+    console.log(`Updated info - Name: ${contacts[selectedIndex].name}, Email: ${contacts[selectedIndex].email}`);
 }
 
 function deleteContact(contacts) {
@@ -74,10 +68,15 @@ function deleteContact(contacts) {
 
     const selectedIndex = getSelectedIndex(results, "delete");
 
-    contacts.splice(selectedIndex, 1);
-    saveContacts(contacts);
-    // To-do: Add confirmation
-    console.log("Contact deleted successfully.");
+    const saveOrCancel = prompt("Press Enter or 'd' to delete, or 'x' to cancel: ");
+
+    if (saveOrCancel.toLowerCase() === 'd' || saveOrCancel === "") {
+        contacts.splice(selectedIndex, 1);
+        saveContacts(contacts);
+        console.log("Contact deleted successfully.");
+    } else {
+        console.log("Aborted.");
+    }
 }
 
 function searchContact(contacts, searchValue) {
@@ -94,4 +93,4 @@ function searchContact(contacts, searchValue) {
     }
 }
 
-export {viewContacts, addContact, updateContact, deleteContact, searchContact};
+export { viewContacts, addContact, updateContact, deleteContact, searchContact };

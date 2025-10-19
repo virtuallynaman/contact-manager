@@ -1,10 +1,12 @@
+import promptSync from 'prompt-sync';
+const prompt = promptSync();
+
 function printContacts(contacts, message) {
     console.log(`Viewing Contacts (${message}): `);
     contacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
 }
 
 function sortContacts(contacts, sortOrder) {
-    console.log(contacts)
     const sortedContacts = [...contacts];
     sortedContacts.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
     if (sortOrder === "z-a") {
@@ -13,6 +15,23 @@ function sortContacts(contacts, sortOrder) {
         return;
     }
     printContacts(sortedContacts, "A-Z");
+}
+
+function getValidInput(field) {
+    while (true) {
+        const value = prompt(`Enter the ${field}: `).trim();
+        if (value === "") {
+            console.log(`The ${field} can't be empty. Try again.`);
+            continue;
+        }
+        return value;
+    }
+}
+
+function getContactInput() {
+    const name = getValidInput("name");
+    const email = getValidInput("email");
+    return { name, email };
 }
 
 function getSelectedIndex(results, action) {
@@ -39,4 +58,4 @@ function getSelectedIndex(results, action) {
     }
 }
 
-export { sortContacts, getSelectedIndex };
+export { sortContacts, getContactInput, getSelectedIndex };
