@@ -1,10 +1,12 @@
 import promptSync from 'prompt-sync';
 import { sortContacts, getContactInput, getSelectedIndex } from "./utils.js";
-import { saveContacts } from './fileHandler.js';
+import { readContacts, saveContacts } from './fileHandler.js';
 
 const prompt = promptSync();
 
-function viewContacts(contacts) {
+const contacts = readContacts();
+
+function viewContacts() {
     if (contacts.length === 0) {
         console.log("No contacts to display.");
         return;
@@ -16,7 +18,7 @@ function viewContacts(contacts) {
     }
 }
 
-function addContact(contacts) {
+function addContact() {
     while (true) {
         const { name, email } = getContactInput();
         const match = contacts.find((contact) => contact.email === email);
@@ -37,10 +39,10 @@ function addContact(contacts) {
     }
 }
 
-function updateContact(contacts) {
+function updateContact() {
     const searchValue = prompt("Enter the current name or email of the contact: ");
 
-    const results = searchContact(contacts, searchValue);
+    const results = searchContact(searchValue);
 
     const selectedIndex = getSelectedIndex(results, "update");
 
@@ -61,10 +63,10 @@ function updateContact(contacts) {
     console.log(`Updated info - Name: ${contacts[selectedIndex].name}, Email: ${contacts[selectedIndex].email}`);
 }
 
-function deleteContact(contacts) {
+function deleteContact() {
     const searchValue = prompt("Enter the name or email of the contact: ");
 
-    const results = searchContact(contacts, searchValue);
+    const results = searchContact(searchValue);
 
     const selectedIndex = getSelectedIndex(results, "delete");
 
@@ -79,7 +81,7 @@ function deleteContact(contacts) {
     }
 }
 
-function searchContact(contacts, searchValue) {
+function searchContact(searchValue) {
     let results = contacts.map((contact, index) => ({ contact, index }))
         .filter(({ contact }) => contact.name.toLowerCase().includes(searchValue.toLowerCase()) || contact.email.toLowerCase().includes(searchValue.toLowerCase()));
 
