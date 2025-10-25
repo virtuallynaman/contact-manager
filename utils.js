@@ -1,14 +1,23 @@
 import promptSync from 'prompt-sync';
 const prompt = promptSync();
+import { exitApp } from './commands.js';
 
 function printContacts(contacts, message) {
     console.log(`Viewing Contacts (${message}): `);
-    contacts.forEach((contact, i) => console.log(i + 1, contact.name, contact.email));
+    contacts.forEach((contact, i) => console.log(i + 1, contact.contactName, contact.contactEmail));
+}
+
+function safePrompt(message) {
+    const input = prompt(message);
+    if (input === null) {
+        exitApp();
+    }
+    return input.trim();
 }
 
 function sortContacts(contacts, sortOrder) {
     const sortedContacts = [...contacts];
-    sortedContacts.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    sortedContacts.sort((a, b) => a.contactName.toLowerCase().localeCompare(b.contactName.toLowerCase()));
     if (sortOrder === "z-a") {
         const reversed = sortedContacts.reverse();
         printContacts(reversed, "Z-A");
@@ -17,29 +26,29 @@ function sortContacts(contacts, sortOrder) {
     printContacts(sortedContacts, "A-Z");
 }
 
-function getValidInput(field) {
+function getValidInput(fieldLabel) {
     while (true) {
-        const value = prompt(`Enter the ${field}: `).trim();
-        if (value === "") {
-            console.log(`The ${field} can't be empty. Try again.`);
+        const input = safePrompt(`Enter the ${fieldLabel}: `).trim();
+        if (input === "") {
+            console.log(`The ${fieldLabel} can't be empty. Try again.`);
             continue;
         }
-        return value;
+        return input;
     }
 }
 
-function getContactInput() {
-    const name = getValidInput("name");
-    const email = getValidInput("email");
-    return { name, email };
+function getContactInput(label1, label2) {
+    const contactName = getValidInput(label1);
+    const contactEmail = getValidInput(label2);
+    return { contactName, contactEmail };
 }
 
-function getSelectedIndex(results, action) {
+function getSelectedIndex(results, action, contacts) {
     let selectedIndex;
 
     if (results.length > 1) {
         while (true) {
-            const chosenIndex = Number(prompt(`Select a contact to ${action} (S. no.): `));
+            const chosenIndex = Number(safePrompt(`Select a contact to ${action} (S. no.): `));
 
             if (Number.isNaN(chosenIndex) || chosenIndex < 1 || chosenIndex > results.length) {
                 console.log("Please enter a valid number.");
@@ -58,4 +67,4 @@ function getSelectedIndex(results, action) {
     }
 }
 
-export { sortContacts, getContactInput, getSelectedIndex };
+export { safePrompt, sortContacts, getContactInput, getSelectedIndex };

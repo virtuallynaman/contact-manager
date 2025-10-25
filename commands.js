@@ -1,7 +1,5 @@
 import { addContact, deleteContact, searchContact, updateContact, viewContacts } from "./contactManager.js";
-import promptSync from 'prompt-sync';
-
-const prompt = promptSync();
+import { safePrompt } from "./utils.js";
 
 function printInfo() {
     console.log("================================");
@@ -14,7 +12,10 @@ function printInfo() {
     console.log("0. Show menu (h)");
 }
 
-let exitFlag = { value: false }; 
+function exitApp() {
+    console.log("Goodbye! 👋");
+    process.exit(0);
+}
 
 const commands = {
     '1': viewContacts,
@@ -30,19 +31,19 @@ const commands = {
     'd': deleteContact,
 
     '5': () => {
-        const searchValue = prompt("Enter the name or email of the contact: ");
+        const searchValue = safePrompt("Enter the name or email of the contact: ");
         searchContact(searchValue);
     },
     's': () => {
-        const searchValue = prompt("Enter the name or email of the contact: ");
+        const searchValue = safePrompt("Enter the name or email of the contact: ");
         searchContact(searchValue);
     },
 
-    '6': () => { exitFlag.value = true; },
-    'e': () => { exitFlag.value = true; },
+    '6': exitApp,
+    'e': exitApp,
 
     '0': printInfo,
     'h': printInfo,
 }
 
-export { printInfo, commands, exitFlag };
+export { printInfo, exitApp, commands };
